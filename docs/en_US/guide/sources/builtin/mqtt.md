@@ -27,8 +27,10 @@ default:
   #rootCaPath: /var/kuiper/xyz-rootca.pem
   #insecureSkipVerify: true
   #connectionSelector: mqtt.mqtt_conf1
-  # Decompress the payload with the specified compression method. Support `gzip`, `zstd` method now.                                                                                                                                                                                                                                        
+  # Decompress the payload with the specified compression method. Support `zlib`, `gzip`, `flate`, `zstd` methods.
   # decompression: ""
+  # Number of bytes to skip at the beginning of the payload before decompression. Only takes effect when decompression is set.
+  # decompressionOffset: 0
 
 
 #Override the global configurations
@@ -88,7 +90,8 @@ You can check the connectivity of the corresponding sink endpoint in advance thr
 
 ### **Payload Handling**
 
-- `decompression`: Decompress the payload with the specified compression method. Support `gzip`, `zstd` method now.
+- `decompression`: Decompress the payload with the specified compression method. Support `zlib`, `gzip`, `flate`, `zstd` methods now.
+- `decompressionOffset`: Number of bytes to skip at the beginning of the payload before decompression. Default is `0`. Must be non-negative and requires `decompression` to be set. For example, if the payload has a 7-byte protocol header followed by zlib-compressed data, set `decompression: zlib` and `decompressionOffset: 7`.
 
 - `bufferLength`: Specify the maximum number of messages to be buffered in the memory. This is used to avoid the extra large memory usage that would cause out of memory error. Note that the memory usage will be varied to the actual buffer. Increase the length here won't increase the initial memory allocation so it is safe to set a large buffer length. The default value is 102400, that is if each payload size is about 100 bytes, the maximum buffer size will be about 102400 * 100B ~= 10MB.
 

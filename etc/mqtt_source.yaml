@@ -5,6 +5,7 @@ default:
   protocolVersion: "3.1.1"
   insecureSkipVerify: false
   #decompression: zlib
+  #decompressionOffset: 7
   #username: user1
   #password: password
   #certificationPath: /var/kuiper/xyz-certificate.pem

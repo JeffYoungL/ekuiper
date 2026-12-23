@@ -218,6 +218,20 @@
 				"en_US": "Decompression",
 				"zh_CN": "解压缩"
 			}
+		}, {
+			"name": "decompressionOffset",
+			"default": 0,
+			"optional": true,
+			"control": "text",
+			"type": "int",
+			"hint": {
+				"en_US": "Number of bytes to skip at the beginning of the MQTT payload before decompression. Only takes effect when decompression is set.",
+				"zh_CN": "解压缩前跳过的 MQTT Payload 开头字节数，仅在设置 decompression 时生效。"
+			},
+			"label": {
+				"en_US": "Decompression offset",
+				"zh_CN": "解压偏移量"
+			}
 		}]
 	},
 	"outputs": [

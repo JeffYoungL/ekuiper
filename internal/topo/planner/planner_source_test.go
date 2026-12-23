@@ -125,8 +125,9 @@ func TestPlanTopo(t *testing.T) {
 		},
 		{
 			conf: map[string]any{
-				"decompression": "gzip",
-				"interval":      "20s",
+				"decompression":       "gzip",
+				"decompressionOffset": 7,
+				"interval":            "20s",
 			},
 			p: "file",
 			k: "json",
@@ -613,6 +614,13 @@ func (m *MockLookupBytes) Lookup(ctx api.StreamContext, fields []string, keys []
 //
 // With the fix: createTopo's deferred cancel calls tp.Cancel() on error, which calls
 // SrcSubTopo.Close() and removes the stale ref and output channel.
+func TestCheckFeaturesDecompressionOffset(t *testing.T) {
+	_, err := checkFeatures(nil, &SourcePropsForSplit{DecompressionOffset: -1}, map[string]any{})
+	assert.EqualError(t, err, "decompressionOffset must be non-negative, got -1")
+	_, err = checkFeatures(nil, &SourcePropsForSplit{DecompressionOffset: 7}, map[string]any{})
+	assert.EqualError(t, err, "decompressionOffset requires decompression to be set")
+}
+
 func TestSharedConnSubtopoCleanedUpAfterPlanFailure(t *testing.T) {
 	conf.IsTesting = true
 	schema.InitRegistry()

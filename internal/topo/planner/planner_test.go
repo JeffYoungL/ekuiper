@@ -4590,7 +4590,7 @@ func TestTransformSourceNode(t *testing.T) {
 	assert.NoError(t, err)
 	decodeNode, err := node.NewDecodeOp(tp.GetContext(), false, "2_decoder", &def.RuleOption{SendError: false}, schema, nil)
 	assert.NoError(t, err)
-	decomNode, err := node.NewDecompressOp("2_decompressor", &def.RuleOption{SendError: false}, "gzip")
+	decomNode, err := node.NewDecompressOp("2_decompressor", &def.RuleOption{SendError: false}, "gzip", 0)
 	assert.NoError(t, err)
 	decodeNode2, err := node.NewDecodeOp(tp.GetContext(), false, "3_decoder", &def.RuleOption{SendError: false}, schema, nil)
 	assert.NoError(t, err)

@@ -15,6 +15,10 @@
 ARG GO_VERSION=1.25.4
 FROM ghcr.io/lf-edge/ekuiper/base:$GO_VERSION-debian AS builder
 
+ENV GOPROXY=https://goproxy.cn,direct \
+    GOSUMDB=sum.golang.google.cn \
+    GOTOOLCHAIN=local
+
 COPY . /go/kuiper
 
 WORKDIR /go/kuiper

@@ -27,15 +27,18 @@ import (
 )
 
 func TestNewDecompressOp(t *testing.T) {
-	_, err := NewDecompressOp("test", &def.RuleOption{}, "non")
+	_, err := NewDecompressOp("test", &def.RuleOption{}, "non", 0)
 	assert.Error(t, err)
 	assert.Equal(t, "get decompressor non fail with error: unsupported decompressor: non", err.Error())
-	_, err = NewDecompressOp("test", &def.RuleOption{}, "gzip")
+	_, err = NewDecompressOp("test", &def.RuleOption{}, "gzip", 0)
 	assert.NoError(t, err)
+	_, err = NewDecompressOp("test", &def.RuleOption{}, "gzip", -1)
+	assert.Error(t, err)
+	assert.Equal(t, "invalid decompression offset -1: must be non-negative", err.Error())
 }
 
 func TestDecompressOp_Exec(t *testing.T) {
-	op, err := NewDecompressOp("test", &def.RuleOption{BufferLength: 10, SendError: true}, "gzip")
+	op, err := NewDecompressOp("test", &def.RuleOption{BufferLength: 10, SendError: true}, "gzip", 0)
 	assert.NoError(t, err)
 	op.tool = &MockCompresser{}
 	out := make(chan any, 100)
@@ -74,4 +77,28 @@ type MockCompresser struct{}
 
 func (m *MockCompresser) Decompress(bytes []byte) ([]byte, error) {
 	return []byte("mock decompress"), nil
+}
+
+type echoCompresser struct {
+	input []byte
+}
+
+func (m *echoCompresser) Decompress(bytes []byte) ([]byte, error) {
+	m.input = append(m.input[:0], bytes...)
+	return bytes, nil
+}
+
+func TestDecompressOp_Offset(t *testing.T) {
+	mc := &echoCompresser{}
+	op := &DecompressOp{tool: mc, offset: 7}
+	res := op.Worker(nil, &xsql.RawTuple{Emitter: "test", Rawdata: []byte("1234567hello")})
+	assert.Len(t, res, 1)
+	tuple, ok := res[0].(*xsql.RawTuple)
+	assert.True(t, ok)
+	assert.Equal(t, []byte("hello"), tuple.Rawdata)
+	assert.Equal(t, []byte("hello"), mc.input)
+
+	short := op.Worker(nil, &xsql.RawTuple{Emitter: "test", Rawdata: []byte("123")})
+	assert.Len(t, short, 1)
+	assert.EqualError(t, short[0].(error), "payload length 3 is less than decompression offset 7")
 }

@@ -167,7 +167,7 @@ func splitSource(ctx api.StreamContext, t *DataSourcePlan, ss api.Source, option
 	}
 
 	if featureSet.needCompression {
-		dco, err := node.NewDecompressOp(fmt.Sprintf("%d_decompress", index), options, sp.Decompression)
+		dco, err := node.NewDecompressOp(fmt.Sprintf("%d_decompress", index), options, sp.Decompression, sp.DecompressionOffset)
 		if err != nil {
 			return nil, nil, 0, err
 		}
@@ -250,10 +250,11 @@ func splitSource(ctx api.StreamContext, t *DataSourcePlan, ss api.Source, option
 }
 
 type SourcePropsForSplit struct {
-	Decompression string            `json:"decompression"`
-	SelId         string            `json:"connectionSelector"`
-	PayloadFormat string            `json:"payloadFormat"`
-	Interval      cast.DurationConf `json:"interval"`
+	Decompression       string            `json:"decompression"`
+	DecompressionOffset int               `json:"decompressionOffset"`
+	SelId               string            `json:"connectionSelector"`
+	PayloadFormat       string            `json:"payloadFormat"`
+	Interval            cast.DurationConf `json:"interval"`
 	// merger and mergerField should only set one
 	MergeField string `json:"mergeField"`
 	Merger     string `json:"merger"`
@@ -273,6 +274,12 @@ type traits struct {
 
 // function to return if a sub node is needed
 func checkFeatures(ss api.Source, sp *SourcePropsForSplit, props map[string]any) (traits, error) {
+	if sp.DecompressionOffset < 0 {
+		return traits{}, fmt.Errorf("decompressionOffset must be non-negative, got %d", sp.DecompressionOffset)
+	}
+	if sp.DecompressionOffset > 0 && sp.Decompression == "" {
+		return traits{}, fmt.Errorf("decompressionOffset requires decompression to be set")
+	}
 	// validate merger
 	if sp.Merger != "" && sp.MergeField != "" {
 		return traits{}, fmt.Errorf("mergeField and merger cannot set together")

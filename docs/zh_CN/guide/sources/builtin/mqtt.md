@@ -31,8 +31,10 @@ default:
   #rootCaPath: /var/kuiper/xyz-rootca.pem
   #insecureSkipVerify: true
   #connectionSelector: mqtt.mqtt_conf1
-  # 使用指定的压缩方法解压缩。现在支持`gzip`、`zstd`
+  # 使用指定的压缩方法解压缩。现在支持 `zlib`、`gzip`、`flate`、`zstd`
   # decompression: ""
+  # 解压缩前跳过的 Payload 开头字节数，仅在设置 decompression 时生效
+  # decompressionOffset: 0
 
 
 #覆盖全局配置
@@ -92,7 +94,8 @@ demo_conf: #Conf_key
 
 ### **负载相关配置**
 
-- `decompression`：使用指定的压缩方法解压缩，支持 `gzip`、`zstd`。
+- `decompression`：使用指定的压缩方法解压缩，支持 `zlib`、`gzip`、`flate`、`zstd`。
+- `decompressionOffset`：解压缩前跳过的 Payload 开头字节数，默认值为 `0`。必须为非负数且需同时设置 `decompression`。例如，若 Payload 为 7 字节协议头后接 zlib 压缩数据，可设置 `decompression: zlib` 和 `decompressionOffset: 7`。
 - `bufferLength`：指定最大缓存消息数目。该参数主要用于防止内存溢出。实际内存用量会根据当前缓存消息数目动态变化。增大该参数不会增加初始内存分配量，因此建议设为较大的数值。默认值为102400；如果每条消息为100字节，则默认情况下，缓存最大占用内存量为102400 * 100B ~= 10MB.
 
 ### **KubeEdge 集成**

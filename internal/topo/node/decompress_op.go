@@ -28,10 +28,14 @@ import (
 
 type DecompressOp struct {
 	*defaultSinkNode
-	tool message.Decompressor
+	tool   message.Decompressor
+	offset int
 }
 
-func NewDecompressOp(name string, rOpt *def.RuleOption, compressMethod string) (*DecompressOp, error) {
+func NewDecompressOp(name string, rOpt *def.RuleOption, compressMethod string, offset int) (*DecompressOp, error) {
+	if offset < 0 {
+		return nil, fmt.Errorf("invalid decompression offset %d: must be non-negative", offset)
+	}
 	dc, err := compressor.GetDecompressor(compressMethod)
 	if err != nil {
 		return nil, fmt.Errorf("get decompressor %s fail with error: %v", compressMethod, err)
@@ -39,6 +43,7 @@ func NewDecompressOp(name string, rOpt *def.RuleOption, compressMethod string) (
 	return &DecompressOp{
 		defaultSinkNode: newDefaultSinkNode(name, rOpt),
 		tool:            dc,
+		offset:          offset,
 	}, nil
 }
 
@@ -63,7 +68,14 @@ func (o *DecompressOp) Worker(_ api.StreamContext, item any) []any {
 	case error:
 		return []any{d}
 	case *xsql.RawTuple:
-		if r, err := o.tool.Decompress(d.Raw()); err != nil {
+		raw := d.Raw()
+		if o.offset > 0 {
+			if len(raw) < o.offset {
+				return []any{fmt.Errorf("payload length %d is less than decompression offset %d", len(raw), o.offset)}
+			}
+			raw = raw[o.offset:]
+		}
+		if r, err := o.tool.Decompress(raw); err != nil {
 			return []any{err}
 		} else {
 			d.Rawdata = r

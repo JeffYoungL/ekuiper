@@ -119,6 +119,10 @@
           "path": "guide/rules/graph_rule"
         },
         {
+          "title": "算子节点与解压配置说明",
+          "path": "guide/rules/operator_and_decompression"
+        },
+        {
           "title": "规则流水线",
           "path": "guide/rules/rule_pipeline"
         },
